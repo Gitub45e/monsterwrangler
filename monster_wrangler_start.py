@@ -22,16 +22,25 @@
 
 import pygame, random
 
-# ---- Initialize pygame ----
+
 pygame.init()
 
-# ---- Display Window ----
+
 WINDOW_WIDTH  = 1200
 WINDOW_HEIGHT = 700
 display_surface = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Monster Wrangler")
 
-# ---- FPS and Clock ----
+RED_MONSTER    = 0
+BLUE_MONSTER   = 1
+GREEN_MONSTER  = 2
+YELLOW_MONSTER = 3
+
+MONSTER_COLORS    = [RED, BLUE, GREEN, YELLOW]
+MONSTER_NAMES     = ["RED", "BLUE", "GREEN", "YELLOW"]
+MONSTERS_PER_TYPE = 4    # how many of each type spawn per round
+
+
 FPS   = 60
 clock = pygame.time.Clock()
 
@@ -53,28 +62,23 @@ class Game:
     def __init__(self, player, monster_group):
         """Initialize the game object"""
 
-        # -- Game tracking values --
+
         self.score        = 0          # <-- already given
         self.round_number = 0          # <-- already given
         self.round_time   = 0          # <-- already given
         self.frame_count  = 0          # <-- already given
 
-        # -- References to other objects --
-        self.player        = player          # <-- TODO  store the player parameter
-        self.monster_group = monster_group   # <-- TODO  store the monster_group parameter
 
-        # -- Sound --
+        self.player        = player
+        self.monster_group = monster_group
+
+
         self.next_level_sound = pygame.mixer.Sound("next_level.wav")
 
-        # -- Font --
+
         self.font = pygame.font.Font("Abrushow.ttf", 24)
 
-        # -- Monster target images --
-        # TODO: load all four monster images:
-        #   blue_monster.png, green_monster.png,
-        #   purple_monster.png, yellow_monster.png
-        # Store them in a LIST called self.target_monster_images
-        # Order matters! index 0=blue, 1=green, 2=purple, 3=yellow
+
         blue_image   = pygame.image.load("blue_monster.png")
         green_image  = pygame.image.load("green_monster.png")
         purple_image = pygame.image.load("purple_monster.png")
@@ -84,7 +88,7 @@ class Game:
         # -- Choose a random starting target type --
         self.target_monster_type = random.randint(self.target_monster_type, self.target_monster_type + 1)
 
-        # TODO: use target_monster_type as an index into self.target_monster_images
+
         self.target_monster_image = self.target_monster_images[self.target_monster_type]
 
 
@@ -178,13 +182,30 @@ class Game:
 
     def start_new_round(self):
         """Start a new round — Day 2"""
+        #Provide a score bouns based on how quickly the round was finished
+        self.score += int(10000 * self.round_number / (1 + self.round_number))
+
         self.round_number += 1
         self.round_time    = 0
         self.frame_count   = 0
+        self.player.warps += 1
+
+       for monster in self.monster_group:
+           self.monster_group.remove(monster)
+
+        for i in range(self.round_number):
+            self.moster_group.add(
+                Monster(
+                   random.randint(100, WINDOW_HEIGHT - 164),
+                   random.randint(0, WINDOW_HEIGHT - 64),
+                   self.target_monster_images(0),
+                   monster_type: 0)
 
     def choose_new_target(self):
-        """Choose a new target monster — Day 2"""
-        pass
+
+        target_monster = random.choice(self.monster_group.sprites())
+        self.target_monster_type = target_monster.type
+        self.target_monster_image = target_monster.image
 
     def pause_game(self, main_text, sub_text):
         """Pause the game and show message — Day 3"""
@@ -249,8 +270,6 @@ class Player(pygame.sprite.Sprite):
         """Initialize the player"""
         super().__init__()
 
-        # TODO: load knight.png into self.image
-        # self.image = pygame.image.load( ??? )
         self.image = pygame.Surface((32, 64))    # placeholder — replace this line
         self.image.fill((0, 200, 255))
 
@@ -261,7 +280,7 @@ class Player(pygame.sprite.Sprite):
         # self.rect.centerx = ???
         # self.rect.bottom  = ???
 
-        # TODO: set these attributes
+
         self.lives    = 5
         self.warps    = 2
         self.velocity = 8
@@ -270,7 +289,7 @@ class Player(pygame.sprite.Sprite):
         # self.catch_sound = pygame.mixer.Sound("catch.wav")
         # self.die_sound   = pygame.mixer.Sound("die.wav")
         # self.warp_sound  = pygame.mixer.Sound("warp.wav")
-        self.catch_sound = None   # replace each None with actual Sound load
+        self.catch_sound = pygame.mixer.Sound("")   # replace each None with actual Sound load
         self.die_sound   = None
         self.warp_sound  = None
 
