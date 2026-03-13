@@ -31,20 +31,53 @@ WINDOW_HEIGHT = 700
 display_surface = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption("Monster Wrangler")
 
-RED_MONSTER    = 0
-BLUE_MONSTER   = 1
-GREEN_MONSTER  = 2
-YELLOW_MONSTER = 3
-
-MONSTER_COLORS    = [RED, BLUE, GREEN, YELLOW]
-MONSTER_NAMES     = ["RED", "BLUE", "GREEN", "YELLOW"]
-MONSTERS_PER_TYPE = 4    # how many of each type spawn per round
-
 
 FPS   = 60
 clock = pygame.time.Clock()
 
+class Game:
+    """A class to control gameplay"""
+    def __init__(self, player, monster_group):
+        """Initialize the game object"""
+        self.player = player
+        self.monster_group = monster_group
+        self.next_level_sound = pygame.mixer.Sound("next_level.wav")
+        self.font = pygame.font.Font("Abrushow.ttf", 24)
+        blue_image = pygame.image.load("blue_monster.png")
+        green_image = pygame.image.load("green_monster.png")
+        purple_image = pygame.image.load("purple_monster.png")
+        yellow_image = pygame.image.load("yellow_monster.png")
 
+        # -- Game tracking values --
+        self.score = 0  # <-- already given
+        self.round_number = 0  # <-- already given
+        self.round_time = 0  # <-- already given
+        self.frame_count = 0  # <-- already given
+
+       # -- References to other objects --
+    self.player = player
+    self.monster_group = monster_group
+
+       # -- Sound --
+    self.next_level_sound = pygame.mixer.Sound("next_level.wav")
+
+    # -- Font --
+    self.font = pygame.font.Font("Abrushow.ttf", 24)
+
+    # -- Monster target images --
+    blue_image = pygame.image.load("blue_monster.png")
+    green_image = pygame.image.load("green_monster.png")
+    purple_image = pygame.image.load("purple_monster.png")
+    yellow_image = pygame.image.load("yellow_monster.png")
+    self.target_monster_images = [blue_image, green_image, purple_image, yellow_image]
+
+    # -- Choose a random starting target type --
+    self.target_monster_type = random.randint()
+
+    self.target_monster_image = self.target_monster_images[self.target_monster_type]
+
+    # -- Target monster display rect --
+    self.target_monster_rect =self.target_monster_image.get_rect() if self.target_monster_image else pygame.Rect(0,0,64,64)
 # ==============================================================
 #  TODO 1 — Game.__init__   (10 min)
 # ==============================================================
@@ -56,8 +89,17 @@ clock = pygame.time.Clock()
 #    • Window opens (black screen is fine for now)
 # ==============================================================
 
-class Game:
-    """A class to control gameplay"""
+def update():
+    """Update the player — handle keyboard movement"""
+    keys = pygame.key.get_pressed()
+
+    # TODO: add movement for all four directions with boundary checks
+    # Pattern:
+    #   if keys[pygame.K_LEFT] and self.rect.left > 0:
+    #       self.rect.x -= self.velocity
+    pass
+
+
 
     def __init__(self, player, monster_group):
         """Initialize the game object"""
@@ -190,16 +232,10 @@ class Game:
         self.frame_count   = 0
         self.player.warps += 1
 
-       for monster in self.monster_group:
-           self.monster_group.remove(monster)
+
+       for monster in self.monster_group: self.monster_group.remove(monster)
 
         for i in range(self.round_number):
-            self.moster_group.add(
-                Monster(
-                   random.randint(100, WINDOW_HEIGHT - 164),
-                   random.randint(0, WINDOW_HEIGHT - 64),
-                   self.target_monster_images(0),
-                   monster_type: 0)
 
     def choose_new_target(self):
 
@@ -252,18 +288,7 @@ class Game:
 #    • Player image visible at bottom-center of window
 # ==============================================================
 
-def update():
-    """Update the player — handle keyboard movement"""
-    keys = pygame.key.get_pressed()
-
-    # TODO: add movement for all four directions with boundary checks
-    # Pattern:
-    #   if keys[pygame.K_LEFT] and self.rect.left > 0:
-    #       self.rect.x -= self.velocity
-    pass
-
-
-class Player(pygame.sprite.Sprite):
+    class Player(pygame.sprite.Sprite):
     """A player class that the user can control"""
 
     def __init__(self):
@@ -406,7 +431,7 @@ while running:
     my_monster_group.update()
     my_monster_group.draw(display_surface)
 
-    my_game.update()
+    update()
     my_game.draw()
 
     pygame.display.update()
