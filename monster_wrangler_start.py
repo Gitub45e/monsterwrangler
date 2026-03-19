@@ -41,6 +41,7 @@ class Game():
         green_image = pygame.image.load("green_monster.png")
         purple_image = pygame.image.load("purple_monster.png")
         yellow_image = pygame.image.load("yellow_monster.png")
+        blue_image = pygame.image.load("blue_monster-12.png")
         # This list cooresponds to the monster_type attribute int 0 -> blue, 1 -> green, 2 -> purple, 3 -> yellow
         self.target_monster_images = [blue_image, green_image, purple_image, yellow_image]
 
@@ -69,6 +70,7 @@ class Game():
         GREEN = (87, 201, 47)
         PURPLE = (226, 73, 243)
         YELLOW = (243, 157, 20)
+        RED = (255, 0, 0)
 
         # Add the monster colors to a list where the index of the color matches target_monster_images
         colors = [BLUE, GREEN, PURPLE, YELLOW]
@@ -147,6 +149,12 @@ class Game():
         """Populate board with new monsters"""
         # Provide a score bonus based on how quickly the round was finished
         self.score += int(10000 * self.round_number / (1 + self.round_time))
+        for i in range(self.round_number):
+            self.monster_group.add(Monster(..., self.target_monster_images[0], 0))
+            self.monster_group.add(Monster(..., self.target_monster_images[1], 1))
+            self.monster_group.add(Monster(..., self.target_monster_images[2], 2))
+            self.monster_group.add(Monster(..., self.target_monster_images[3], 3))
+            self.monster_group.add(Monster(..., self.target_monster_images[4], 4))
 
         # Reset round values
         self.round_time = 0
